@@ -1,0 +1,23 @@
+import { Footer } from '@/components/Footer';
+import { Hero } from './Hero';
+import { Features } from './Features';
+import { Steps } from './Steps';
+import { Gallery } from './Gallery';
+import { Plans } from './Plans';
+import { Spec } from './Spec';
+
+/** トップ(紹介ページ)。欄の順番はここで決める */
+export const LandingPage = () => (
+	<>
+		<Hero />
+		<main className="wrap">
+			<Features />
+			<Steps />
+			<Gallery />
+			<Plans />
+			<Spec kind="spec" />
+			<Spec kind="limits" />
+		</main>
+		<Footer page="home" />
+	</>
+);
