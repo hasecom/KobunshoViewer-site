@@ -13,6 +13,7 @@ export const bodyClass = (route: Route) => (route.page === 'home' ? '' : 'help-p
  */
 export const headTags = (route: Route) => {
 	const meta = dicts[route.lang].meta[route.page];
+	// route.path はサイトの中のパス。サブパスは SITE_URL に入っている
 	const url = SITE_URL + route.path;
 	const tags = [
 		`<title>${esc(meta.title)}</title>`,

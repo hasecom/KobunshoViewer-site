@@ -1,5 +1,6 @@
 // ビルドの最後に、routes.ts の全ページを HTML に書き出す(GitHub Pages はファイルを置くだけなので)。
-// dist/index.html(Vite が作ったひな形)に、ページごとの <head>・本文・言語を入れて dist/{path}index.html にする
+// dist/index.html(Vite が作ったひな形)に、ページごとの <head>・本文・言語を入れて dist/{path}index.html にする。
+// route.path はサイトの中のパスで、サブパス(vite.config.ts の base)は含めない。サブパスは GitHub Pages の側が付ける
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

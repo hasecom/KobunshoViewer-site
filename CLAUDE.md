@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-公文書ビューア(iOS アプリ)の紹介サイト。`https://kobunshoviewer.hasethblog.com`(GitHub Pages)。日本語だけ。
+公文書ビューア(iOS アプリ)の紹介サイト。`https://hasecom.github.io/KobunshoViewer-site/`(GitHub Pages の標準の URL。リポジトリ名のサブパスの下)。日本語だけ。
 
 ## 構成
 
@@ -8,8 +8,8 @@ Vite + React 19 + TypeScript。ビルド時に全ページを HTML に書き出�
 
 ```
 src/
-  site.ts            URL・App Store の ID・API の場所・お問い合わせ先(値はここだけで持つ)
-  routes.ts          全ページ(パス・種類)。ビルドはここにあるものだけを書き出す
+  site.ts            URL・サブパス(BASE)・App Store の ID・API の場所・お問い合わせ先(値はここだけで持つ)
+  routes.ts          全ページ(サイトの中のパス・種類)。ビルドはここにあるものだけを書き出す
   head.ts            ページごとの <head>(タイトル・説明・canonical・OGP)
   App.tsx            ページの種類 → 部品
   main.tsx           ブラウザの入口(書き出した HTML に hydrate、dev では描く)
@@ -21,8 +21,9 @@ src/
   features/help/     ヘルプ(/help/)。haseth-api の公開 API を読む(api.ts)、検索(search.ts)
   features/fixedPage/ haseth-api の固定ページを1枚出す部品(題名・最終更新日・本文)。slug を渡して使う
   features/privacy/  プライバシーポリシー(/privacy/)。固定ページの部品を slug `privacy` で使うだけ
-public/              そのまま出すもの(CNAME・アイコン・画面の写真・App Store のバッジ)
+public/              そのまま出すもの(アイコン・画面の写真・App Store のバッジ)
 scripts/prerender.js routes.ts の全ページを dist/{path}index.html に書き出す
+vite.config.ts       base(サブパス)はここだけで持つ
 docs/privacy-policy.ja.md  CMS に貼るプライバシーポリシーの本文の下書き(サイトには出ない)
 ```
 
@@ -38,6 +39,7 @@ docs/privacy-policy.ja.md  CMS に貼るプライバシーポリシーの本文�
 ## 直すとき
 
 - **文言**は `src/i18n/ja.ts`。部品に文言を直接書かない
+- **リンクと画像の URL** は、部品に `/help/` や `/assets/…` と直接書かない。サイトの中のリンクは `site.ts` の `paths`、`public/` のものは `asset()` を使う(サブパスが付く)。`index.html` の中では `%BASE_URL%` を使う
 - **見た目**は `src/style.css`。部品の class 名を変えたら CSS も合わせる
 - **ページを足す**: `routes.ts` に足し、`App.tsx` の `PAGES` と `i18n/types.ts` の `meta` を足す
 - **画面の写真**は `public/assets/screens/{name}.webp`(iPhone の画面そのまま 1320×2868 を 720 幅に。`cwebp -q 82 -resize 720 0`)。名前は `i18n/types.ts` の `ScreenName`
@@ -53,15 +55,15 @@ docs/privacy-policy.ja.md  CMS に貼るプライバシーポリシーの本文�
   - 記事へのリンクは `/help/#{カテゴリ}--{記事}`。記事がまだ1件も無いあいだは「ヘルプは準備中です」と出る
 - 本文の Markdown で使える書式は `components/markdown.ts` にあるものだけ(段落・見出し `##`〜`####`・箇条書き・番号付き・1行だけの画像・**太字**・`コード`・[リンク](https://…))。表や HTML は使えない
 - localhost・LAN の IP で開くと、同じホストの :8091(ローカルの haseth-api)を読む
-- **haseth-api 側で、このサイトの Origin(`https://kobunshoviewer.hasethblog.com`)を `CheckOrigin` と `config/cors.php` に許可してあること。** 足りないと、ブラウザからヘルプもプライバシーポリシーも読めない
+- **haseth-api 側で、このサイトの Origin(`https://hasecom.github.io`。Origin にパスは付かない)を `CheckOrigin` と `config/cors.php` に許可してあること。** 足りないと、ブラウザからヘルプもプライバシーポリシーも読めない
 - バージョン情報(/releases/)は、アプリを公開してから足す(lensfile-site の `features/releases/` と同じ作りにする)
 
 ## コマンド
 
 ```bash
-npm run dev        # 開発サーバ(:8766)。<head> は最低限
+npm run dev        # 開発サーバ(http://localhost:8766/KobunshoViewer-site/)。<head> は最低限
 npm run build      # 型チェック → ビルド → プリレンダー(dist/)
-npm run preview    # dist/ を :8766 で出す(本番と同じ HTML を確かめる)
+npm run preview    # dist/ を同じ URL で出す(本番と同じ HTML を、同じサブパスで確かめる)
 npm run lint
 npm test           # vitest(Markdown・検索・ページと <head>・日付)
 ```
@@ -72,6 +74,14 @@ npm test           # vitest(Markdown・検索・ページと <head>・日付)
 
 - `main` に入ると GitHub Actions(`.github/workflows/deploy.yml`)がビルドして Pages に出す。PR ではビルドとテストだけ
 - リポジトリの Settings → Pages → Source を「GitHub Actions」にしておく
-- DNS: `kobunshoviewer.hasethblog.com` の CNAME を `hasecom.github.io` に向ける(`public/CNAME` と対)
-- `.github/workflows/` を含む push は SSH(`git@github.com:hasecom/KobunshoViewer-site.git`)で行う(HTTPS のトークンに workflow 権限がない)
 - 作業は `main` からブランチを切って PR を出す
+
+### 独自ドメインに戻すとき
+
+サブパスなしの独自ドメイン(例: `https://kobunshoviewer.hasethblog.com`)で出すことにしたら、次を直す。部品は変えなくてよい。
+
+1. `vite.config.ts` の `BASE` を `'/'` にする
+2. `src/site.ts` の `SITE_ORIGIN` をそのドメインにする(`routes.test.ts` の URL も合わせる)
+3. `public/CNAME` を置く(中身はドメイン名だけ)。DNS で、そのドメインの CNAME を `hasecom.github.io` に向ける
+4. haseth-api の `CheckOrigin` と `config/cors.php` に、新しい Origin を足す
+5. この文書と `README.md`・`.github/workflows/deploy.yml` の URL を直す

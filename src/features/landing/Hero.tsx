@@ -1,4 +1,5 @@
 import { useDict } from '@/i18n';
+import { asset } from '@/site';
 import { StoreBadge } from '@/components/StoreBadge';
 import { TopBar } from '@/components/TopBar';
 import { Unofficial } from '@/components/Unofficial';
@@ -21,7 +22,7 @@ export const Hero = () => {
 					</div>
 					<div className="hero-visual">
 						<ScreenPager />
-						<img className="hero-badge" src="/assets/icon-180.png" alt="" width="88" height="88" />
+						<img className="hero-badge" src={asset('icon-180.png')} alt="" width="88" height="88" />
 					</div>
 				</div>
 			</div>

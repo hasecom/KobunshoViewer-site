@@ -1,4 +1,4 @@
-# main に入ったら、ビルドして GitHub Pages(kobunshoviewer.hasethblog.com)に出す。
+# main に入ったら、ビルドして GitHub Pages(https://hasecom.github.io/KobunshoViewer-site/)に出す。
 # リポジトリの Settings → Pages → Source を「GitHub Actions」にしておく
 name: Deploy
 
